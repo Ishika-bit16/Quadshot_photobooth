@@ -1,0 +1,346 @@
+/* ═══════════════════════════════════════════════════════════
+   CONTACT PAGE  –  pink note card with floating icons
+   Text is in pages/Contact.jsx (heading, footer, stickers, email, address).
+═══════════════════════════════════════════════════════════ */
+
+/* flat pastel page background + let this page scroll */
+body:has(#contact) {
+  background: #fbe7e9;
+  overflow-y: auto;
+}
+
+#contact {
+  --c-ink: #6b2428;
+  --c-wine: #9b3a3b;
+  --c-wine-dark: #852e30;
+  --c-field: #fef4f5;
+  --c-placeholder: #a98089;
+  --bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  width: 100%;
+  max-width: 1024px;
+  min-height: 100vh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+/* ── Heading ── */
+#contact .contact-heading {
+  margin-bottom: calc(1.8rem - 15px); /* 15px closer to the card */
+  font-size: clamp(1rem, 2vw, 2rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.2em;
+  color: var(--c-ink);
+  border-bottom: 1px solid rgba(107, 36, 40, 0.14);
+}
+
+/* ── Card: one soft pink panel holding only the form ── */
+#contact .contact-card {
+  position: relative;
+  width: calc(100% - 2rem);
+  max-width: 622px;
+  margin: 0 0 3.25rem;
+  background: #fee5e7;
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  border-radius: 30px;
+  box-shadow: 0 20px 60px rgba(244, 170, 182, 0.28);
+  animation: contactFadeUp 0.6s ease both;
+}
+
+@keyframes contactFadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* the old left panel wrappers are dissolved: the icon rows float around the card */
+#contact .left-panel,
+#contact #left-panel-contact {
+  display: contents;
+}
+
+/* ── Floating round icon badges (email + location, LEFT of the card) ── */
+#contact .info-row {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  width: 50px;
+}
+
+#contact .info-row:first-child {            /* email */
+  left: -80px;
+  top: 70px;
+}
+
+#contact .info-row:last-child {             /* location */
+  left: -100px;                             /* 90px wide → centred under the email badge */
+  top: 150px;
+  width: 90px;
+  gap: 8px;
+}
+
+#contact .info-row svg {
+  flex-shrink: 0;
+  width: 50px;
+  height: 50px;
+  padding: 15px;
+  background-color: #fff;
+  border: none;
+  border-radius: 50%;
+  fill: var(--c-wine);
+  stroke: var(--c-wine) !important;
+  box-shadow: 0 6px 16px rgba(214, 130, 142, 0.22);
+  transition: translate 0.45s var(--bounce), box-shadow 0.3s ease;
+}
+
+#contact .info-row svg polyline {
+  fill: none;
+  stroke: #fff;
+}
+
+#contact .info-row svg circle {
+  fill: #fff;
+  stroke: none;
+}
+
+#contact .info-row:last-child svg {
+  width: 46px;
+  height: 46px;
+  padding: 13px;
+  border: 1px solid rgba(155, 58, 59, 0.45);
+  box-shadow: none;
+}
+
+#contact .info-row:hover svg {
+  translate: 0 -4px;
+  box-shadow: 0 10px 20px rgba(214, 130, 142, 0.3);
+}
+
+/* email text is hidden; the whole badge becomes the mailto link */
+#contact #email a {
+  position: absolute;
+  inset: 0;
+  font-size: 0;
+  border-radius: 50%;
+}
+
+#contact #address {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.72rem;
+  line-height: 1.25;
+  text-align: center;
+  color: var(--c-wine);
+}
+
+/* ── Form ── */
+#contact .right-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 35px 32px;
+}
+
+#contact .form-group {
+  display: flex;
+  flex-direction: column;
+}
+
+/* labels stay for screen readers, hidden visually (placeholders do the job) */
+#contact .form-group label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+#contact .form-group input,
+#contact .form-group textarea {
+  width: 100%;
+  padding: 14px 20px;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1rem;
+  color: var(--c-ink);
+  background: var(--c-field);
+  border: 1px solid transparent;
+  border-radius: 18px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+
+#contact .form-group input::placeholder,
+#contact .form-group textarea::placeholder {
+  color: var(--c-placeholder);
+}
+
+#contact .form-group input:focus,
+#contact .form-group textarea:focus {
+  background: #fff;
+  border-color: rgba(212, 86, 95, 0.45);
+  box-shadow: 0 0 0 4px rgba(224, 108, 117, 0.18);
+}
+
+#contact .form-group textarea {
+  height: 123px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+/* ── Wine-red pill button (same bounce as the rest of the site) ── */
+#contact .btn-submit {
+  align-self: flex-start;
+  margin-top: 6px;
+  padding: 14px 30px;
+  font-family: 'Plus Jakarta Sans', 'DM Sans', sans-serif;
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: #fff;
+  background: var(--c-wine);
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 10px 22px rgba(155, 58, 59, 0.28);
+  transition:
+    translate 0.5s var(--bounce),
+    background 0.25s ease,
+    box-shadow 0.3s ease;
+}
+
+#contact .btn-submit:hover {
+  background: var(--c-wine-dark);
+  translate: 0 -4px;
+  box-shadow: 0 14px 28px rgba(155, 58, 59, 0.34);
+}
+
+#contact .btn-submit:active {
+  translate: 0 -1px;
+  transition-duration: 0.12s;
+}
+
+#contact .btn-submit:focus-visible {
+  outline: 3px solid rgba(155, 58, 59, 0.35);
+  outline-offset: 3px;
+}
+
+/* success / error message under the button */
+#contact .success-msg {
+  text-align: center;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #4b7f2c;
+  background: #e8f5d0;
+  border: 1px solid #c9e6a0;
+  border-radius: 10px;
+  padding: 10px 14px;
+  animation: contactFadeUp 0.4s ease both;
+}
+
+/* ── Stickers (real <img> tags in Contact.jsx) ── */
+#contact .contact-sticker {
+  position: absolute;
+  z-index: 2;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 5px 8px rgba(160, 70, 70, 0.28));
+}
+
+#contact .contact-sticker-phone {          /* bottom-left corner */
+  width: 76px;
+  height: 76px;
+  left: -22px;
+  bottom: -20px;
+  transform: rotate(-6deg);
+}
+
+#contact .contact-sticker-envelope {       /* top-right corner */
+  width: 64px;
+  height: 64px;
+  right: -24px;
+  top: -28px;
+  transform: rotate(8deg);
+}
+
+/* ── Footer line ── */
+#contact .contact-footer {
+  margin-top: auto;
+  width: calc(100% - 3rem);
+  padding: 26px 0 22px;
+  font-size: 0.84rem;
+  letter-spacing: 0.16em;
+  text-align: center;
+  color: var(--c-wine);
+  border-top: 1px solid rgba(155, 58, 59, 0.14);
+}
+
+/* ═══ Tablet: icons move under the card, side by side ═══ */
+@media (max-width: 900px) {
+  #contact .contact-card {
+    margin-bottom: 7.5rem;
+  }
+
+  #contact .info-row:first-child,
+  #contact .info-row:last-child {
+    top: calc(100% + 22px);
+  }
+
+  #contact .info-row:first-child {
+    left: calc(50% - 82px);
+  }
+
+  #contact .info-row:last-child {
+    left: calc(50% + 36px);
+    width: 46px;
+  }
+
+  #contact #address {
+    white-space: nowrap;
+  }
+
+  #contact .contact-sticker-envelope {
+    width: 52px;
+    height: 52px;
+    right: -8px;
+    top: -24px;
+  }
+}
+
+/* ═══ Phone ═══ */
+@media (max-width: 480px) {
+  #contact .contact-heading {
+    letter-spacing: 0.16em;
+  }
+
+  #contact .contact-card {
+    border-radius: 24px;
+  }
+
+  #contact .right-panel {
+    padding: 26px 20px;
+  }
+
+  #contact .form-group textarea {
+    height: 100px;
+  }
+
+  #contact .contact-sticker-phone {
+    width: 60px;
+    height: 60px;
+    left: -10px;
+    bottom: -16px;
+  }
+
+  #contact .contact-footer {
+    width: calc(100% - 2rem);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+  }
+}

@@ -1,10 +1,15 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Navbar from '../components/Navbar.jsx'
-import Stars from '../components/stars.jsx'
-import Stickers from '../components/sticker.jsx'
+import Stars from '../components/stars.jsx' // twinkling background
+import Stickers from '../components/sticker.jsx' // floating stickers
 
-const LETTERS = ['P', 'H', 'O', 'T', 'O', 'B', 'O', 'O', 'T', 'H']
+// ── EDIT HERE ──────────────────────────────────────────────────────
+const LETTERS = ['P', 'H', 'O', 'T', 'O', 'B', 'O', 'O', 'T', 'H'] // big title, one letter each
+const TAGLINE = 'Nostalgic Digital Photobooth'
+const BUTTON_TEXT = 'Take a photo !'
+const BUTTON_LINK = '/snaps'
+// ───────────────────────────────────────────────────────────────────
 
 export default function Home() {
   const navigate = useNavigate()
@@ -17,15 +22,11 @@ export default function Home() {
     if (Math.abs(i - hovered) === 2) return 'far-neighbour'
     return ''
   }
-  const handleClick = () => {
-    setTimeout(() => navigate('/Snaps'), 300);
-  };
 
   return (
     <>
       <Stars />
       <Stickers />
-
 
       <Navbar />
 
@@ -33,28 +34,23 @@ export default function Home() {
         <div id="photobooth" onMouseLeave={() => setHovered(null)}>
           <span>
             {LETTERS.map((letter, i) => (
-              <span
-                key={i}
-                className={getClass(i)}
-                onMouseEnter={() => setHovered(i)}
-              >
+              <span key={i} className={getClass(i)} onMouseEnter={() => setHovered(i)}>
                 {letter}
               </span>
             ))}
           </span>
         </div>
 
-        <span className="hero-tagline">Nostalgic Digital Photobooth</span>
+        
 
         <div id="button_one">
-          <button className="flip-btn" onClick={() => navigate('/Snaps')}>
-              <div className="flip-front">
-                <span>Take a photo !</span>
-              </div>
+          <button className="flip-btn" onClick={() => navigate(BUTTON_LINK)}>
+            <div className="flip-front">
+              <span>{BUTTON_TEXT}</span>
+            </div>
           </button>
-        </div >
-      </div >
-
+        </div>
+      </div>
     </>
   )
 }

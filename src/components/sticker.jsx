@@ -1,5 +1,10 @@
 import '../css/sticker.css'
 
+// ── EDIT HERE ──────────────────────────────────────────────────────
+// Floating stickers on the home page.
+//   top / left : position in % of the page      size : pixels
+//   rotate     : degrees                          delay / duration : seconds
+// To add one: copy a line and change src (files live in public/Stickers).
 const STICKERS = [
   { src: '/Stickers/png-40.svg',  top: 12.0, left: 50.0, size: 58, rotate: -12, delay: 0,   duration: 5.0 },
   { src: '/Stickers/png-55.svg',  top: 19.8, left: 61.9, size: 72, rotate: 8,   delay: 0.4, duration: 5.6 },

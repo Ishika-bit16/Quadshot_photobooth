@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400&display=swap');
-
 :root {
   --ab-dark: #6b1f24;
   --ab-maroon: #9a3938;
@@ -39,33 +37,6 @@
 }
 #about.in .about-lavender-card { opacity: 1; transform: none; }
 
-/* stickers overlapping the card corners (like the phone / envelope on Contact) */
-.card-sticker-bow,
-.card-sticker-lock {
-  position: absolute;
-  z-index: 3;
-  pointer-events: none;
-  filter: drop-shadow(0 6px 10px rgba(120, 50, 50, .25));
-  opacity: 0;
-}
-.card-sticker-bow  { width: 104px; top: -46px;    left: -40px;  --r: -10deg; }
-.card-sticker-lock { width: 92px;  bottom: -42px; right: -30px; --r: 8deg; }
-#about.in .card-sticker-bow,
-#about.in .card-sticker-lock {
-  animation:
-    stickerDrop .8s cubic-bezier(.3, 1.5, .5, 1) 1s both,
-    stickerFloat 5s ease-in-out 1.9s infinite;
-}
-#about.in .card-sticker-lock { animation-delay: 1.2s, 2.1s; }
-@keyframes stickerDrop {
-  from { opacity: 0; transform: translateY(-36px) scale(.4) rotate(calc(var(--r) - 25deg)); }
-  to   { opacity: 1; transform: rotate(var(--r)); }
-}
-@keyframes stickerFloat {
-  0%, 100% { transform: rotate(var(--r)) translateY(0); }
-  50%      { transform: rotate(calc(var(--r) + 3deg)) translateY(-7px); }
-}
-
 /* ── slide ── */
 .about-slide-viewport { min-height: 340px; display: flex; align-items: center; }
 .about-slide-content {
@@ -76,6 +47,7 @@
   align-items: center;
   animation: slideIn .55s cubic-bezier(.2, .8, .2, 1) both;
 }
+.about-slide-content.no-image { grid-template-columns: 1fr; }
 @keyframes slideIn {
   from { opacity: 0; transform: translateX(28px); }
   to   { opacity: 1; transform: none; }
@@ -160,10 +132,10 @@
   white-space: pre-line;            /* respects the \n line breaks in the slide text */
   margin: 0 !important;
 }
-.about-notes-wrapper > * { animation: fadeUp .6s ease both; }
+.about-notes-wrapper > * { animation: aboutFadeUp .6s ease both; }
 .about-notes-wrapper > :nth-child(2) { animation-delay: .1s; }
 .about-notes-wrapper > :nth-child(3) { animation-delay: .2s; }
-@keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes aboutFadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
 .about-slide-controls { display: flex; align-items: center; justify-content: center; gap: 1.2rem; margin-top: 1rem; }
 .about-nav-btn {

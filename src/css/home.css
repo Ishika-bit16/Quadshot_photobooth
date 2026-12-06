@@ -1,0 +1,175 @@
+/* ═══════════════════════════════════════════════════════════
+   HOME PAGE  –  big PHOTOBOOTH letters, tagline, start button
+   Text is in pages/Home.jsx
+═══════════════════════════════════════════════════════════ */
+
+/* ── HERO ── */
+#hero-section {
+  height: 60vh;
+  margin-top: 4.5em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  gap: 55px;
+}
+
+/* Center blob glow */
+#hero-section::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -40%);
+  width: 480px;
+  height: 380px;
+  background: radial-gradient(ellipse, rgba(233, 94, 94, 0.35) 0%, transparent 68%);
+  pointer-events: none;
+  border-radius: 50%;
+  filter: blur(8px);
+}
+
+/* ── PHOTOBOOTH TEXT ── */
+#photobooth {
+  position: relative;
+  z-index: 1;
+}
+
+#photobooth>span {
+  display: flex;
+  animation: fadeIn 0.5s cubic-bezier(0.25, 0.1, 0, 0.59) both;
+}
+
+#photobooth>span>span {
+  font-family: 'Sawarabi Mincho', serif;
+  font-weight: 400;
+  font-size: clamp(2.7rem, 11vw, 8rem);
+  letter-spacing: 0.08em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(111, 23, 23, 0.5);
+  text-shadow: 0 0 3px rgba(141, 26, 26, 0.573), -4px -1px 0px rgba(150, 60, 60, 0.458);
+  display: inline-block;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Base letter */
+#photobooth > span > span {
+  display: inline-block;
+  transition:
+    scale 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.4),          /* quick pop */
+    translate 0.8s 0.08s cubic-bezier(0.3, 2.4, 0.5, 1),    /* delayed, springy jump */
+    rotate 0.6s 0.08s cubic-bezier(0.3, 2.2, 0.5, 1),
+    text-shadow 0.3s ease;
+}
+
+/* Hovered letter: big, dramatic */
+#photobooth > span > span.bubble {
+  scale: 1.6;
+  translate: 0 -34px;
+  rotate: -6deg;
+  -webkit-text-stroke: 1.5px rgba(211, 85, 85, 0.85);
+  text-shadow:
+    0 0 28px rgba(239, 149, 149, 0.85),
+    1px 1px 0 rgba(253, 253, 253, 0.96),
+    -1px -1px 0 rgba(218, 113, 113, 0.92);
+}
+
+/* Neighbours: sympathetic bounce, slightly delayed */
+#photobooth > span > span.neighbour {
+  scale: 1.2;
+  translate: 0 -16px;
+  rotate: 3deg;
+  transition-delay: 0s, 0.14s, 0.14s, 0s;
+}
+
+/* Far neighbours: subtle ripple */
+#photobooth > span > span.far-neighbour {
+  scale: 1.07;
+  translate: 0 -7px;
+  transition-delay: 0s, 0.2s, 0.2s, 0s;
+}
+
+
+#button_one {
+  position: relative;
+  z-index: 1;
+  animation: fadeIn 0.5s 0.6s ease both;
+  perspective: 800px;
+}
+
+#button_one .flip-btn {
+  font-family: 'Plus Jakarta Sans', 'DM Sans', sans-serif;
+
+  align-self: flex-start;
+  margin-top: 6px;
+  padding: 14px 30px;
+
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: #fff;
+  background: #9b3a3b;
+  border-radius: 999px;
+  box-shadow: 0 10px 22px rgba(155, 58, 59, 0.28);
+
+  /* Bounce lives on the base state so it also bounces back on mouse-out */
+  transition:
+    translate 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background 0.25s ease,
+    box-shadow 0.3s ease;
+}
+
+#button_one .flip-btn:hover {
+  background: #7c2e30;
+  translate: 0 -6px;
+  box-shadow: 0 14px 28px rgba(179, 71, 73, 0.34);
+}
+
+@media (max-width: 768px) {
+/* HERO */
+#hero-section {
+    gap: 36px;
+    padding: 1rem 1rem 2rem;
+  }
+
+#hero-section::before {
+    width: 280px;
+    height: 220px;
+  }
+}
+
+@media (min-width: 481px) and (max-width: 768px) {
+#hero-section {
+    gap: 42px;
+  }
+}
+
+@media (max-width: 480px) {
+/* HERO */
+#hero-section {
+    gap: 28px;
+    padding: 0.5rem 0.75rem 1.5rem;
+    min-height: auto;
+  }
+
+#photobooth>span>span {
+    font-size: clamp(1.9rem, 9.5vw, 3rem);
+  }
+
+#button_one button {
+    padding: 14px 36px;
+    font-size: 1rem;
+  }
+}

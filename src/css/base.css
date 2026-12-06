@@ -1,0 +1,63 @@
+/* ═══════════════════════════════════════════════════════════
+   BASE  –  fonts, colours, reset, page background
+   FONTS: every font used anywhere on the site is loaded on the first line below.
+   To use a new font: add it to that URL, then use it in a font-family.
+   COLOURS: change the :root values and the whole site follows.
+═══════════════════════════════════════════════════════════ */
+
+@import url("https://fonts.googleapis.com/css2?family=Bubblegum+Sans&family=Cormorant+Garamond:wght@300;400;500;600&family=DM+Sans:wght@300;400;500;600;700&family=Dancing+Script:wght@400;700&family=Pacifico&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Plus+Jakarta+Sans:wght@600;700&family=Sawarabi+Mincho&family=The+Nautigal:wght@400;700&display=swap");
+@import "tailwindcss";
+
+
+
+
+
+:root {
+  --white: #FFFFFF;
+  --coral: #FF8C8C;
+  --Pastel_Coral: #FF7171;
+  --Pastel_Pink: #FFC8C8;
+  --very_light_pink: #FFE8E8;
+  --pippin: #FFE0E0;
+  --dark: #2a1a18;
+  --shadow: rgba(160, 70, 60, .18);
+
+  /* extra colours used by the decor page (were referenced but never defined) */
+  --periwinkle: #A2D2FF;
+
+  /* brand colours used across pages */
+  --wine: #9b3a3b;        /* main button colour */
+  --wine-dark: #7c2e30;
+  --ink: #6b3535;         /* body text colour */
+
+
+  --input-border: var(--Pastel_Pink);
+  --input-bg: var(--very_light_pink);
+}
+
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  min-height: 100vh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: radial-gradient(ellipse at center,
+      var(--Pastel_Coral) 5%,
+      var(--coral) 23%,
+      var(--Pastel_Pink) 40%,
+      var(--pippin) 58%,
+      var(--very_light_pink) 100%);
+  font-family: 'Cormorant Garamond', serif;
+}

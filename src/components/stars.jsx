@@ -1,5 +1,10 @@
 import '../css/stars.css'
 
+// ── EDIT HERE ──────────────────────────────────────────────────────
+const STAR_COUNT = 120   // how many twinkling stars
+// Size / speed of each star are set inside generateStars() below.
+// ───────────────────────────────────────────────────────────────────
+
 // Generates N random stars once (not on every render)
 function generateStars(count) {
   return Array.from({ length: count }, () => ({
@@ -11,7 +16,7 @@ function generateStars(count) {
   }))
 }
 
-const STARS = generateStars(120)
+const STARS = generateStars(STAR_COUNT)
 
 export default function Stars() {
   return (

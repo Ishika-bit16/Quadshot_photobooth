@@ -1,0 +1,534 @@
+/* ═══════════════════════════════════════════════════════════
+   SNAPS PAGE  –  camera, countdown, live strip, filters, lightbox
+   Text and shot count are in pages/Snaps.jsx
+═══════════════════════════════════════════════════════════ */
+
+/* ── grain overlay ── */
+#snap::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 999;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   LAYOUT   [viewfinder | live strip]  then  [filters ..... Snap]
+═══════════════════════════════════════════════════════════ */
+
+.snaps-workspace {
+  --bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  max-width: 1024px;
+  margin: 1.5rem auto 3rem;
+  padding: 0 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  font-family: 'DM Sans', sans-serif;
+  color: var(--ink);
+}
+
+.camera-layout {
+  display: flex;
+  gap: 1.25rem;
+  align-items: stretch;
+}
+
+/* ── viewfinder ──
+   NO min-height here: the box height comes only from aspect-ratio, and
+   Snaps.jsx sets the real ratio of the camera inline. Box shape == video
+   shape, so object-fit never has to crop (= no zoom). */
+.viewfinder {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #111;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+.camera-layout .viewfinder {
+  flex: 1 1 0;
+  min-width: 0;
+  align-self: flex-start;   /* the strip card stretches to match, not the other way round */
+}
+
+#video,
+#canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+
+/* flash overlay – white blink when a photo is taken (JS adds .active) */
+.flash {
+  position: absolute;
+  inset: 0;
+  background: var(--white);
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 10;
+  transition: opacity 0.12s ease;
+}
+
+.flash.active {
+  opacity: 1;
+}
+
+/* countdown badge */
+.countdown {
+  display: none;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  z-index: 10;
+  color: white;
+  pointer-events: none;
+}
+
+.countdown.visible {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.shot-label {
+  font-size: 1rem;
+  opacity: 0.85;
+}
+
+.shot-number {
+  font-size: 5rem;
+  font-weight: bold;
+  line-height: 1;
+}
+
+/* ── "enable camera" screen inside the viewfinder ── */
+.cam-prompt {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: #1a0e0c;
+  z-index: 5;
+}
+
+.cam-icon-wrap {
+  width: 76px;
+  height: 76px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+#camera {
+  display: block;
+  width: 52px;
+  height: 52px;
+}
+
+.cam-prompt-heading {
+  padding: 0 1rem;
+  font-family: 'Playfair Display', serif;
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: #fff;
+  text-align: center;
+}
+
+.cam-prompt p {
+  padding: 0 1.5rem;
+  font-size: 0.85rem;
+  font-weight: 300;
+  color: rgba(255, 255, 255, 0.5);
+  text-align: center;
+}
+
+.cam-prompt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.cam-prompt button {
+  padding: 10px 26px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--white);
+  background: var(--coral);
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 4px 16px var(--shadow);
+  transition: translate 0.45s var(--bounce), background 0.2s ease;
+}
+
+.cam-prompt button:hover {
+  translate: 0 -3px;
+}
+
+.cam-prompt .cam-demo-btn {
+  background: transparent;
+  border: 1.5px solid rgba(255, 255, 255, 0.4);
+  box-shadow: none;
+}
+
+.cam-prompt .cam-demo-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   LIVE STRIP card (right of the camera)
+═══════════════════════════════════════════════════════════ */
+
+.live-strip-card {
+  flex: 0 0 230px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: 1.1rem;
+  background: rgba(255, 255, 255, 0.55);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 28px;
+  box-shadow: 0 16px 40px rgba(160, 70, 60, 0.16);
+}
+
+.live-strip-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.live-strip-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--ink);
+}
+
+.live-strip-count {
+  font-size: 0.78rem;
+  color: #9a6a6a;
+}
+
+.live-strip-slots {
+  flex: 1;
+  display: grid;
+  grid-template-rows: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.live-slot {
+  min-height: 62px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 2px dashed rgba(155, 58, 59, 0.28);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.live-slot.filled {
+  border: 2px solid #fff;
+  cursor: pointer;
+  box-shadow: 0 2px 8px var(--shadow);
+  transition: scale 0.35s var(--bounce);
+}
+
+.live-slot.filled:hover {
+  scale: 1.04;
+}
+
+.live-slot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.live-slot-label {
+  font-size: 0.78rem;
+  color: #b07a7a;
+}
+
+.live-strip-actions {
+  display: flex;
+  gap: 8px;
+  min-height: 38px;
+}
+
+/* ── shared pill buttons (bounce hover) ── */
+.ls-retake-btn,
+.ls-decorate-btn,
+.snap-pill-btn,
+.lb-actions button {
+  border: none;
+  border-radius: 999px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    translate 0.5s var(--bounce),
+    background 0.25s ease,
+    box-shadow 0.3s ease;
+}
+
+.ls-retake-btn:hover,
+.ls-decorate-btn:hover,
+.snap-pill-btn:hover:not(:disabled),
+.lb-actions button:hover {
+  translate: 0 -4px;
+}
+
+.ls-retake-btn,
+.ls-decorate-btn {
+  flex: 1;
+  padding: 9px 12px;
+  font-size: 0.82rem;
+}
+
+.ls-retake-btn {
+  background: #fff;
+  color: var(--wine);
+  border: 1px solid rgba(155, 58, 59, 0.3);
+}
+
+.ls-decorate-btn {
+  background: var(--wine);
+  color: #fff;
+}
+
+.ls-decorate-btn:hover {
+  background: var(--wine-dark);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   FILTER + SNAP BAR (under the camera)
+═══════════════════════════════════════════════════════════ */
+
+.filter-snap-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem 0.9rem 0.7rem 1.4rem;
+  background: rgba(255, 255, 255, 0.55);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 9999px;
+}
+
+.filters-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.filters-label {
+  margin-right: 0.4rem;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--ink);
+}
+
+.filter-text-btn {
+  padding: 6px 13px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.85rem;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.filter-text-btn:hover {
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.filter-text-btn.active {
+  background: var(--wine);
+  color: #fff;
+}
+
+.snap-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 12px 28px;
+  background: var(--wine);
+  color: #fff;
+  font-size: 0.98rem;
+  box-shadow: 0 10px 22px rgba(155, 58, 59, 0.28);
+}
+
+.snap-pill-btn:hover:not(:disabled) {
+  background: var(--wine-dark);
+  box-shadow: 0 14px 28px rgba(155, 58, 59, 0.34);
+}
+
+.snap-pill-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   LIGHTBOX
+═══════════════════════════════════════════════════════════ */
+
+.lightbox {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  background: rgba(0, 0, 0, 0.85);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.lightbox::-webkit-scrollbar {
+  display: none;
+}
+
+.lightbox.open {
+  display: flex;
+}
+
+.lightbox img {
+  max-width: 90vw;
+  max-height: 80vh;
+  border-radius: 10px;
+}
+
+.lb-close {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  background: var(--white);
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.lb-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.lb-actions button {
+  padding: 10px 22px;
+}
+
+.lb-actions .retake-btn {
+  background: #fff;
+  color: var(--dark);
+}
+
+.lb-actions .next-btn {
+  background: var(--wine);
+  color: #fff;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════════════════════ */
+
+@media (max-width: 860px) {
+  .camera-layout {
+    flex-direction: column;
+  }
+
+  .camera-layout .viewfinder {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+
+  .live-strip-card {
+    flex: 0 0 auto;
+  }
+
+  .live-strip-slots {
+    grid-template-rows: none;
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .live-slot {
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+  }
+
+  .filter-snap-bar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 1rem;
+    border-radius: 28px;
+  }
+
+  .snap-pill-btn {
+    justify-content: center;
+  }
+
+  .lightbox img {
+    max-width: 96vw;
+    max-height: 72vh;
+  }
+}
+
+@media (max-width: 480px) {
+  .viewfinder {
+    border-radius: 12px;
+  }
+
+  .lb-close {
+    top: 14px;
+    right: 14px;
+    width: 30px;
+    height: 30px;
+    font-size: 0.95rem;
+  }
+
+  .shot-number {
+    font-size: 3.5rem;
+  }
+
+  .shot-label {
+    font-size: 0.85rem;
+  }
+}
